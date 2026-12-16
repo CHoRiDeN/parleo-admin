@@ -17,8 +17,8 @@ y `API_URL` (la URL de la API desplegada).
 
 ## Pantallas
 
-- **Usuarios** (`/`): lista con el progreso de cada usuario.
-- **Ficha de usuario** (`/users/[id]`): memoria ahora (Σ R, consolidadas, vencidas, frágiles, nuevas de hoy, siguiente gym loop), journey con macros completadas, palabras con su estado FSRS (nueva, escuchada, aprendiendo, consolidada, vencida, imposible; S, R, próximo repaso, fallos), sesiones de gym y de audiocards y registro de repasos.
+- **Usuarios** (`/`): lista con el progreso de cada usuario en cada idioma (una fila por usuario e idioma).
+- **Ficha de usuario** (`/users/[id]?lang=`): por idioma, con selector si aprende varios; forma del hablante y si la prueba de nivel está pendiente; memoria ahora (Σ R, consolidadas, vencidas, frágiles, nuevas de hoy, siguiente gym loop), journey con macros completadas, palabras con su estado FSRS (nueva, escuchada, aprendiendo, consolidada, vencida, imposible; S, R, próximo repaso, fallos), sesiones de gym y de audiocards y registro de repasos.
 - **Journeys** (`/journeys`, `/journeys/[id]`): cada journey como recorrido visual paso a paso, con las palabras de cada macro y sus noun packs por idioma, pasos vacíos y palabras sin audio.
 - **Macros** (`/macros`, `/macros/[id]`): palabras de cada macro por idioma y sus noun packs.
 - **Noun packs** (`/noun-packs`): todos los packs agrupados por objetivo y macro.

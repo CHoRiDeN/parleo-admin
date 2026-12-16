@@ -1,5 +1,6 @@
 import "server-only"
 
+/** A user learning one language (docs/10, D11): a user with two languages has two rows */
 export type AdminUserProgress = {
   id: number
   email: string
@@ -159,11 +160,19 @@ export type AdminReview = {
   gloss_es: string
 }
 
+/** One user in one of their languages (D11) */
 export type AdminUserDetail = {
   id: number
   email: string
   clerk_user_id: string | null
+  /** The language this detail is about */
   target_language: string
+  /** Every language the user learns */
+  languages: string[]
+  /** "m" / "f" for languages with speaker-dependent forms (he) */
+  speaker_gender: string | null
+  /** null while the language's placement test is pending */
+  setup_completed_at: string | null
   goal: string
   created_at: string | null
   journey_id: number | null
@@ -187,10 +196,11 @@ export type AdminUserDetail = {
   recent_reviews: AdminReview[]
 }
 
-/** Returns null when the user doesn't exist. */
-export async function fetchAdminUser(id: string) {
+/** Returns null when the user doesn't exist or doesn't learn `language` (default: their active language). */
+export async function fetchAdminUser(id: string, language?: string) {
+  const query = language ? `?language=${encodeURIComponent(language)}` : ""
   try {
-    return await adminFetch<AdminUserDetail>(`/users/${encodeURIComponent(id)}`)
+    return await adminFetch<AdminUserDetail>(`/users/${encodeURIComponent(id)}${query}`)
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null
     throw error

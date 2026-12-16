@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress"
 import { fetchAdminUser, type AdminMemorySummary, type AdminUserDetail, type WordState } from "@/lib/api"
 import { dateTimeFormat, formatDate } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import { WordsTable } from "./words-table"
 
 export const metadata: Metadata = { title: "Usuario · Parleo Admin" }
@@ -43,9 +44,12 @@ const STATE_LABELS: Record<Exclude<WordState, "new">, string> = {
   leech: "Imposibles",
 }
 
-export default async function UserDetailPage({ params }: PageProps<"/users/[id]">) {
+const SPEAKER_GENDER_LABELS: Record<string, string> = { m: "habla en masculino", f: "habla en femenino" }
+
+export default async function UserDetailPage({ params, searchParams }: PageProps<"/users/[id]">) {
   const { id } = await params
-  const user = await fetchAdminUser(id)
+  const requested = (await searchParams).lang
+  const user = await fetchAdminUser(id, typeof requested === "string" ? requested : undefined)
   if (!user) notFound()
 
   const total = user.words.length
@@ -63,11 +67,32 @@ export default async function UserDetailPage({ params }: PageProps<"/users/[id]"
             <Badge variant="secondary" className="uppercase">
               {user.target_language}
             </Badge>
+            {user.speaker_gender && <span>{SPEAKER_GENDER_LABELS[user.speaker_gender] ?? user.speaker_gender}</span>}
+            {!user.setup_completed_at && <Badge variant="outline">Prueba de nivel pendiente</Badge>}
             <span>Objetivo: {user.goal}</span>
             <span>Alta: {formatDate(user.created_at)}</span>
             {user.clerk_user_id && <span className="font-mono text-xs">{user.clerk_user_id}</span>}
           </p>
         </div>
+        {user.languages.length > 1 && (
+          <nav aria-label="Idioma" className="flex w-fit gap-1 rounded-lg bg-muted p-1">
+            {user.languages.map((lang) => (
+              <Link
+                key={lang}
+                href={`?lang=${lang}`}
+                aria-current={lang === user.target_language ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-3 py-1 text-sm uppercase transition-colors",
+                  lang === user.target_language
+                    ? "bg-background font-medium shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {lang}
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
 
       <MemoryCard user={user} />

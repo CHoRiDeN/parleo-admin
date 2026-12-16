@@ -63,7 +63,7 @@ export default async function DashboardPage() {
               </TableHeader>
               <TableBody>
                 {users.map((user) => (
-                  <UserRow key={user.id} user={user} />
+                  <UserRow key={`${user.id}-${user.target_language}`} user={user} />
                 ))}
               </TableBody>
             </Table>
@@ -92,7 +92,7 @@ function UserRow({ user }: { user: AdminUserProgress }) {
   return (
     <TableRow>
       <TableCell>
-        <Link href={`/users/${user.id}`} className="font-medium hover:underline">
+        <Link href={`/users/${user.id}?lang=${user.target_language}`} className="font-medium hover:underline">
           {user.email}
         </Link>
         <div className="text-xs text-muted-foreground">#{user.id}</div>
