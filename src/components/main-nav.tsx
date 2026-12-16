@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/macros", label: "Macros", match: (path: string) => path.startsWith("/macros") },
   { href: "/noun-packs", label: "Noun packs", match: (path: string) => path.startsWith("/noun-packs") },
   { href: "/words", label: "Palabras", match: (path: string) => path.startsWith("/words") },
+  { href: "/review", label: "Revisión", match: (path: string) => path.startsWith("/review") },
 ]
 
 export function MainNav() {

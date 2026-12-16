@@ -215,6 +215,12 @@ export type AdminItem = {
   native_script: string
   phonetic_display: string | null
   gloss_es: string
+  /** 'm' / 'f': form for a speaker of that gender (Hebrew), null = for everyone */
+  gender: string | null
+  /** Text the voice reads instead of native_script (e.g. Hebrew with vowels), null = native_script */
+  tts_text: string | null
+  /** When an admin confirmed audio and pronunciation, null = not reviewed */
+  reviewed_at: string | null
   has_audio: boolean
   /** Path served by the API (audio of native_script), or null if not generated yet */
   audio_url: string | null
@@ -322,4 +328,61 @@ export async function fetchAdminJourney(id: string) {
     if (error instanceof ApiError && error.status === 404) return null
     throw error
   }
+}
+
+/** What the review page asks for: a language, and optionally a journey whose first words are reviewed too */
+export type ReviewScope = {
+  language: string
+  journey?: string
+  top: number
+  journeyCount: number
+}
+
+export type AdminReviewItem = AdminItem & {
+  /** Position in the journey (both speaker forms count), null if it's only a top word */
+  journey_position: number | null
+  topword_rank: number | null
+}
+
+export type AdminReviewQueue = {
+  language: string
+  journey: string | null
+  /** Voice of the language's audio; null = none configured, no audio can be generated */
+  voice_id: string | null
+  total: number
+  reviewed: number
+  items: AdminReviewItem[]
+}
+
+function reviewParams(scope: ReviewScope) {
+  const params = new URLSearchParams({
+    language: scope.language,
+    top: String(scope.top),
+    journey_count: String(scope.journeyCount),
+  })
+  if (scope.journey) params.set("journey", scope.journey)
+  return params
+}
+
+/** Words to review before users start a language, in the order the app introduces them. */
+export function fetchReviewQueue(scope: ReviewScope) {
+  return adminFetch<AdminReviewQueue>(`/review?${reviewParams(scope)}`)
+}
+
+/** Generates the audio of the next few words of the review that have none; call until none is missing. */
+export function generateReviewAudio(scope: ReviewScope) {
+  return adminFetch<AdminReviewQueue>(`/review/audio?${reviewParams(scope)}`, { method: "POST", body: {} })
+}
+
+/** Generates a word's missing audio, or drops and regenerates its audio in its own language. */
+export function generateItemAudio(itemId: number, regenerate: boolean) {
+  return adminFetch<AdminItem>(`/items/${itemId}/audio?regenerate=${regenerate}`, { method: "POST", body: {} })
+}
+
+/** Review fields of a word: only those sent change. Changing tts_text regenerates its audio. */
+export function reviewItem(
+  itemId: number,
+  body: { phonetic_display?: string; tts_text?: string; reviewed?: boolean }
+) {
+  return adminFetch<AdminItem>(`/items/${itemId}/review`, { method: "PATCH", body })
 }
