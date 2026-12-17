@@ -1,3 +1,4 @@
+import { DeleteItemButton } from "@/components/delete-item-button"
 import { ItemAudio } from "@/components/item-audio"
 import { PhoneticEditor } from "@/components/phonetic-editor"
 import {
@@ -47,8 +48,11 @@ export function ItemsTable({ items }: { items: AdminItem[] }) {
             <TableCell>
               <ItemAudio item={item} />
             </TableCell>
-            <TableCell className="text-right font-mono text-xs text-muted-foreground">
-              {item.item_id}
+            <TableCell className="text-right">
+              <div className="flex items-center justify-end gap-1">
+                <span className="font-mono text-xs text-muted-foreground">{item.item_id}</span>
+                <DeleteItemButton itemId={item.item_id} word={item.native_script} />
+              </div>
             </TableCell>
           </TableRow>
         ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Search } from "lucide-react"
 
+import { DeleteItemButton } from "@/components/delete-item-button"
 import { ItemAudio } from "@/components/item-audio"
 import { LoadError } from "@/components/load-error"
 import { PhoneticEditor } from "@/components/phonetic-editor"
@@ -137,8 +138,11 @@ export default async function WordsPage({ searchParams }: PageProps<"/words">) {
                       <TableCell>
                         <ItemAudio item={item} />
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs text-muted-foreground">
-                        {item.item_id}
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <span className="font-mono text-xs text-muted-foreground">{item.item_id}</span>
+                          <DeleteItemButton itemId={item.item_id} word={item.native_script} />
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

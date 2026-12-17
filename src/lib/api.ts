@@ -379,6 +379,24 @@ export function generateItemAudio(itemId: number, regenerate: boolean) {
   return adminFetch<AdminItem>(`/items/${itemId}/audio?regenerate=${regenerate}`, { method: "POST", body: {} })
 }
 
+/** What removing a word took it out of */
+export type AdminItemDeleted = {
+  item_id: number
+  topwords: number
+  macros: number
+  noun_packs: number
+  /** Users who lost their progress on it */
+  users: number
+}
+
+/**
+ * Removes a word: out of the top words, macros and noun packs, and the users' progress on it goes (docs/11 §3.4).
+ * Past sessions keep it. Cannot be undone from the admin.
+ */
+export function deleteItem(itemId: number) {
+  return adminFetch<AdminItemDeleted>(`/items/${itemId}`, { method: "DELETE", body: {} })
+}
+
 /** Review fields of a word: only those sent change. Changing tts_text regenerates its audio. */
 export function reviewItem(
   itemId: number,

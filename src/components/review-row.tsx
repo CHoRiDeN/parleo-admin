@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { Check, RotateCw, Undo2 } from "lucide-react"
 
 import { AudioButton } from "@/components/audio-button"
+import { DeleteItemButton } from "@/components/delete-item-button"
 import { PhoneticEditor } from "@/components/phonetic-editor"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -156,6 +157,9 @@ export function ReviewRow({
             {error}
           </p>
         ) : null}
+        <div className="mt-2 flex justify-end">
+          <DeleteItemButton itemId={item.item_id} word={item.native_script} />
+        </div>
       </TableCell>
     </TableRow>
   )

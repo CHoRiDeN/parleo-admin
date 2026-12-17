@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { refresh } from "next/cache"
 
 import {
+  deleteItem,
   generateItemAudio,
   generateReviewAudio,
   reviewItem,
@@ -71,6 +72,19 @@ export async function saveTtsText(itemId: number, ttsText: string): Promise<Acti
 /** Generates a word's missing audio, or regenerates it. */
 export async function makeItemAudio(itemId: number, regenerate: boolean): Promise<ActionResult> {
   return run(() => generateItemAudio(itemId, regenerate))
+}
+
+/** Removes a word for good (see deleteItem). `users` = how many lost their progress on it. */
+export async function removeItem(itemId: number): Promise<ActionResult & { users?: number }> {
+  const expired = await sessionError()
+  if (expired) return { error: expired }
+  try {
+    const result = await deleteItem(itemId)
+    refresh()
+    return { done: true, users: result.users }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "No se ha podido eliminar." }
+  }
 }
 
 /** Generates the next few missing audios of the review. `done` is true once none is missing. */
