@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Revisión · Parleo Admin" }
 
 // What gets reviewed before users start a language (docs/11 §3.3)
 const SCOPES: Record<string, ReviewScope> = {
-  he: { language: "he", journey: "family_and_friends", top: 50, journeyCount: 50 },
+  he: { language: "he", journey: "family_and_friends", top: 100, journeyCount: 100 },
 }
 const LANGUAGE_NAMES: Record<string, string> = { he: "hebreo", pt: "portugués" }
 
